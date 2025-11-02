@@ -1,146 +1,132 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Padaria - Controle de Caixa v4</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    /* Linha em edição */
-    tr.editing {
-      background-color: rgba(147, 197, 253, 0.2);
-      /* azul claro */
-    }
-
-    /* Botões */
-    button.edit-btn {
-      color: #2563eb;
-      /* azul Tailwind */
-    }
-
-    button.edit-btn:hover {
-      color: #1d4ed8;
-    }
-
-    button.delete-btn {
-      color: #dc2626;
-      /* vermelho Tailwind */
-    }
-
-    button.delete-btn:hover {
-      color: #b91c1c;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padaria - Controle de Caixa v6</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
+<link rel="stylesheet" href="styles.css">
+<style>
+tr.editing { background-color: rgba(147,197,253,0.2); }
+button.edit-btn { color: #2563eb; }
+button.edit-btn:hover { color: #1d4ed8; }
+button.delete-btn { color: #dc2626; }
+button.delete-btn:hover { color: #b91c1c; }
+</style>
 </head>
-
 <body class="bg-gray-100 text-gray-800">
-  <div class="min-h-screen flex">
-    <aside class="w-64 bg-white shadow-lg hidden md:block">
-      <div class="p-6 border-b">
-        <h1 class="text-xl font-bold flex items-center gap-2"><i data-lucide="pie-chart"></i> Padaria v4</h1>
-        <p class="text-sm text-gray-500">Controle de Caixa Moderno</p>
+<div class="min-h-screen flex">
+  <aside class="w-64 bg-white shadow-lg hidden md:block">
+    <div class="p-6 border-b">
+      <h1 class="text-xl font-bold flex items-center gap-2"><i data-lucide="pie-chart"></i> Padaria v6</h1>
+      <p class="text-sm text-gray-500">Controle de Caixa Moderno</p>
+    </div>
+    <nav class="p-4 space-y-2">
+      <button id="navEntries" class="w-full text-left px-3 py-2 rounded hover:bg-gray-100">Lançamentos</button>
+      <button id="navReports" class="w-full text-left px-3 py-2 rounded hover:bg-gray-100">Relatórios</button>
+    </nav>
+  </aside>
+
+  <main class="flex-1 p-6">
+    <header class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-semibold">Controle de Caixa</h2>
+      <div class="flex gap-2">
+        <button id="btnExport" class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Exportar CSV</button>
+        <button id="btnImport" class="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700">Importar CSV</button>
+        <input id="fileImport" type="file" accept=".csv" class="hidden" />
+        <button id="btnReset" class="px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600">Resetar</button>
       </div>
-      <nav class="p-4 space-y-2">
-        <button id="navEntries" class="w-full text-left px-3 py-2 rounded hover:bg-gray-100">Lançamentos</button>
-        <button id="navReports" class="w-full text-left px-3 py-2 rounded hover:bg-gray-100">Relatórios</button>
-      </nav>
-    </aside>
+    </header>
 
-    <main class="flex-1 p-6">
-      <header class="flex justify-between items-center mb-6">
-        <h2 class="text-2xl font-semibold">Controle de Caixa</h2>
-        <div class="flex gap-2">
-          <button id="btnExport" class="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Exportar
-            CSV</button>
-          <button id="btnImport" class="px-3 py-2 bg-green-600 text-white rounded hover:bg-green-700">Importar
-            CSV</button>
-          <input id="fileImport" type="file" accept=".csv" class="hidden" />
-          <button id="btnReset" class="px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600">Resetar</button>
+    <section id="cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></section>
+
+    <!-- LANÇAMENTOS -->
+    <section id="viewEntries" class="bg-white p-6 rounded shadow">
+      <h3 class="text-xl font-semibold mb-4 flex items-center gap-2"><i data-lucide="edit-3"></i> Novo Lançamento</h3>
+      <form id="entryForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Data</label>
+          <input id="field_data" type="date" class="w-full border rounded px-3 py-2" />
         </div>
-      </header>
-
-      <section id="cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6"></section>
-
-      <section id="viewEntries" class="bg-white p-6 rounded shadow">
-        <h3 class="text-xl font-semibold mb-4 flex items-center gap-2"><i data-lucide="edit-3"></i> Novo Lançamento</h3>
-        <form id="entryForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm text-gray-600 mb-1">Data</label>
-            <input id="field_data" type="date" class="w-full border rounded px-3 py-2" />
-          </div>
-          <div>
-            <label class="block text-sm text-gray-600 mb-1">Tipo</label>
-            <select id="field_tipo" class="w-full border rounded px-3 py-2">
-              <option value="Receita">Receita</option>
-              <option value="Despesa">Despesa</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm text-gray-600 mb-1">Forma de Pagamento</label>
-            <select id="field_forma" class="w-full border rounded px-3 py-2">
-              <option>Dinheiro</option>
-              <option>Cartão</option>
-              <option>PIX</option>
-              <option>Ton</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm text-gray-600 mb-1">Valor (R$)</label>
-            <input id="field_valor" type="number" step="0.01" class="w-full border rounded px-3 py-2 text-right" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-sm text-gray-600 mb-1">Descrição</label>
-            <textarea id="field_descricao" rows="2" class="w-full border rounded px-3 py-2"></textarea>
-          </div>
-        </form>
-
-        <div class="mt-4 flex gap-2">
-          <button id="saveBtn" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">Salvar</button>
-          <button id="clearBtn" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Limpar</button>
-          <span id="msg" class="ml-2 text-sm text-green-600 hidden">✔️ Salvo com sucesso!</span>
-        </div>
-
-        <div class="mt-8 overflow-x-auto">
-          <table id="tableEntries" class="w-full text-sm border-collapse">
-            <thead class="bg-gray-50 border-b">
-              <tr>
-                <th class="p-2 text-left">Data</th>
-                <th class="p-2 text-left">Tipo</th>
-                <th class="p-2 text-left">Forma</th>
-                <th class="p-2 text-right">Valor</th>
-                <th class="p-2 text-left">Descrição</th>
-                <th class="p-2">Ações</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="viewReports" class="hidden mt-6 bg-white p-6 rounded shadow">
-        <h3 class="text-xl font-semibold mb-4 flex items-center gap-2"><i data-lucide="bar-chart-2"></i> Relatórios</h3>
-
-        <!-- AQUI É O NOVO SELECT -->
-        <div class="mb-4">
-          <label for="reportType" class="text-sm text-gray-600 mr-2">Tipo de relatório:</label>
-          <select id="reportType" class="border rounded px-3 py-2">
-            <option value="diario">Diário</option>
-            <option value="mensal">Mensal</option>
-            <option value="anual">Anual</option>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Tipo</label>
+          <select id="field_tipo" class="w-full border rounded px-3 py-2">
+            <option value="Receita">Receita</option>
+            <option value="Despesa">Despesa</option>
           </select>
         </div>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Forma de Pagamento</label>
+          <select id="field_forma" class="w-full border rounded px-3 py-2">
+            <option>Dinheiro</option>
+            <option>Cartão</option>
+            <option>PIX</option>
+            <option>Ton</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-600 mb-1">Valor (R$)</label>
+          <input id="field_valor" type="number" step="0.01" class="w-full border rounded px-3 py-2 text-right" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm text-gray-600 mb-1">Descrição</label>
+          <textarea id="field_descricao" rows="2" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+      </form>
 
-        <canvas id="chartMain" height="160"></canvas>
-      </section>
-    </main>
-  </div>
+      <div class="mt-4 flex gap-2">
+        <button id="saveBtn" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">Salvar</button>
+        <button id="clearBtn" class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">Limpar</button>
+        <span id="msg" class="ml-2 text-sm text-green-600 hidden">✔️ Salvo com sucesso!</span>
+      </div>
 
-  <script src="app.js"></script>
-  <script>lucide.createIcons();</script>
+      <div class="mt-8 overflow-x-auto">
+        <table id="tableEntries" class="w-full text-sm border-collapse">
+          <thead class="bg-gray-50 border-b">
+            <tr>
+              <th class="p-2 text-left">Data</th>
+              <th class="p-2 text-left">Tipo</th>
+              <th class="p-2 text-left">Forma</th>
+              <th class="p-2 text-right">Valor</th>
+              <th class="p-2 text-left">Descrição</th>
+              <th class="p-2">Ações</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RELATÓRIO DIÁRIO -->
+    <section id="viewReports" class="hidden mt-6 bg-white p-6 rounded shadow">
+      <h3 class="text-xl font-semibold mb-4 flex items-center gap-2"><i data-lucide="bar-chart-2"></i> Relatório Diário</h3>
+
+      <div class="mb-4">
+        <label class="block text-sm text-gray-600 mb-1">Selecione a data</label>
+        <input id="reportDate" type="date" class="w-48 border rounded px-3 py-2" />
+      </div>
+
+      <div id="dailySummary" class="mb-4 p-4 border rounded bg-gray-50 text-sm"></div>
+
+      <div class="overflow-x-auto">
+        <table id="dailyTable" class="w-full text-sm border-collapse">
+          <thead class="bg-gray-100 border-b">
+            <tr>
+              <th class="p-2 text-left">Tipo</th>
+              <th class="p-2 text-left">Forma</th>
+              <th class="p-2 text-right">Valor</th>
+              <th class="p-2 text-left">Descrição</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>lucide.createIcons();</script>
 </body>
-
 </html>
